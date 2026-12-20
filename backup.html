@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>النسخ الاحتياطي | ضوء الهدى</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="animations.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">ضوء الهدى</a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="stats.html">الإحصائيات</a>
+        <a href="bookmarks.html">المحفوظات</a>
+        <a href="adhkar.html">الأذكار</a>
+        <a href="tower.html">برج الساعة</a>
+        <a href="fatwa.html">فتاوى</a>
+        <a href="life.html">في حياتنا</a>
+        <a href="ranks.html">ترفع الدرجات</a>
+        <a href="mistakes.html">أخطاء شائعة</a>
+        <a href="backup.html" class="active">النسخ الاحتياطي</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="greeting-box"><span id="greeting-text">أهلاً بك</span></div>
+      <h1>النسخ الاحتياطي والاستعادة</h1>
+      <p>احفظ نسخة من اسمك ونقاط صلواتك ومحفوظاتك لاستعادتها لاحقاً أو نقلها لجهاز آخر.</p>
+    </section>
+
+    <section class="grid-cards">
+      <article class="card">
+        <span class="tag">تصدير</span>
+        <h3>نسخ بياناتي (JSON)</h3>
+        <p>انسخ بياناتك الحالية لتحتفظ بها في الملاحظات أو الملفات.</p>
+        <div class="card-actions">
+          <button id="export-btn" class="btn btn-sm">نسخ النسخة الاحتياطية</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <span class="tag">استعادة</span>
+        <h3>استعادة بيانات سابقة</h3>
+        <p>الصق نص النسخة الاحتياطية هنا ثم اضغط استعادة.</p>
+        <textarea id="import-box" rows="5" style="width:100%; margin-top:10px; padding:10px; border-radius:10px; border:1px solid var(--border); background:#0d0d12; color:var(--text);"></textarea>
+        <div class="card-actions">
+          <button id="import-btn" class="btn btn-outline btn-sm">استعادة البيانات</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="animations.js"></script>
+  <script src="app.js"></script>
+  <script src="share.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const exportBtn = document.getElementById("export-btn");
+      const importBtn = document.getElementById("import-btn");
+      const importBox = document.getElementById("import-box");
+
+      exportBtn?.addEventListener("click", () => {
+        const payload = {
+          user: loadState(),
+          bookmarks: JSON.parse(localStorage.getItem("daw_alhuda_bookmarks_v1") || "[]")
+        };
+        window.DawShare?.copyText(JSON.stringify(payload, null, 2), "تم نسخ النسخة الاحتياطية");
+      });
+
+      importBtn?.addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(importBox.value.trim());
+          if (parsed.user) {
+            saveState(parsed.user);
+          }
+          if (Array.isArray(parsed.bookmarks)) {
+            localStorage.setItem("daw_alhuda_bookmarks_v1", JSON.stringify(parsed.bookmarks));
+          }
+          renderGreeting(loadState());
+          window.DawAnim?.toast("تمت استعادة البيانات بنجاح ✓");
+        } catch (e) {
+          window.DawAnim?.toast("صيغة النسخة غير صحيحة");
+        }
+      });
+    });
+  </script>
+</body>
+</html>
