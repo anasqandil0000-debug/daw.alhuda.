@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الإحصائيات والشارات | ضوء الهدى</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="animations.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">ضوء الهدى</a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="stats.html" class="active">الإحصائيات</a>
+        <a href="bookmarks.html">المحفوظات</a>
+        <a href="adhkar.html">الأذكار</a>
+        <a href="tower.html">برج الساعة</a>
+        <a href="fatwa.html">فتاوى</a>
+        <a href="life.html">في حياتنا</a>
+        <a href="ranks.html">ترفع الدرجات</a>
+        <a href="mistakes.html">أخطاء شائعة</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="greeting-box"><span id="greeting-text">أهلاً بك</span></div>
+      <h1>الإحصائيات والشارات</h1>
+      <p id="next-level-text">تقدّمك محفوظ تلقائياً في متصفحك.</p>
+      <div class="progress-wrap">
+        <div id="level-bar" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <section class="stats-row">
+      <div class="stat-card">
+        <strong id="st-points">0</strong>
+        <span>مجموع النقاط</span>
+      </div>
+      <div class="stat-card">
+        <strong id="st-days">0</strong>
+        <span>أيام فيها سجل صلاة</span>
+      </div>
+      <div class="stat-card">
+        <strong id="st-tasbih">0</strong>
+        <span>إجمالي التسبيحات</span>
+      </div>
+    </section>
+
+    <h2 class="section-title">شارات التقدّم</h2>
+    <section id="badges-box" class="badges-grid"></section>
+  </main>
+
+  <script src="animations.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const state = loadState();
+      const pts = state.totalPoints || 0;
+      const days = Object.keys(state.history || {}).filter(d =>
+        Object.values(state.history[d] || {}).some(Boolean)
+      ).length;
+      const tasbihSum = Object.values(state.tasbih || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+
+      document.getElementById("st-points").textContent = pts;
+      document.getElementById("st-days").textContent = days;
+      document.getElementById("st-tasbih").textContent = tasbihSum;
+
+      const cap = 500;
+      const pct = Math.min(100, Math.round((pts / cap) * 100));
+      document.getElementById("level-bar").style.width = `${pct}%`;
+      document.getElementById("next-level-text").textContent =
+        pts >= cap
+          ? "بلغت أعلى رتبة حالية: نور الهدى ✨"
+          : `التقدّم نحو رتبة نور الهدى (500 نقطة): ${pct}%`;
+
+      const badges = [
+        { title: "بداية طيبة", need: 0 },
+        { title: "مواظب", need: 100 },
+        { title: "رفيق الفجر", need: 250 },
+        { title: "نور الهدى", need: 500 }
+      ];
+
+      document.getElementById("badges-box").innerHTML = badges.map(b => `
+        <span class="badge-chip ${pts >= b.need ? "" : "locked"}">
+          ${pts >= b.need ? "✦" : "🔒"} ${b.title} (${b.need} نقطة)
+        </span>
+      `).join("");
+    });
+  </script>
+</body>
+</html>
